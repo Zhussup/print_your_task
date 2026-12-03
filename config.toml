@@ -1,0 +1,19 @@
+# config.toml — edit this file; nothing else needs to change for personalisation.
+[api]
+base = "https://ollama.com/api"
+# left empty = auto-picked from /api/tags (cached in cache/model.txt); override ad hoc:
+#   python hanyu.py make chinese reading --model qwen3:32b
+model = ""
+
+[gloss]
+# language of Chinese-vocabulary glosses: "english" or "russian"
+language = "english"
+
+[chinese]
+level = "HSK 4巩固 → HSK 5"
+
+[week]
+# rotation used by `python hanyu.py week`: one sheet per subject per weekday
+chinese = ["reading", "vocab-test", "handwriting", "grammar", "dictation"]
+english = ["reading", "vocab-upgrade", "writing-task2", "error-hunt", "speaking-card"]
+math    = ["lesson", "drill", "lesson", "drill", "lesson"]
