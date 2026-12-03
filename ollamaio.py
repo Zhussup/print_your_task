@@ -78,15 +78,24 @@ _THINK = re.compile(r"<think>.*?(?:</think>|$)", re.S)
 
 
 def chat(model, messages, *, base, temperature=0.8, num_predict=4096, timeout=300):
-    """One /api/chat round-trip; returns plain content (thinking stripped)."""
-    out = _post_json(
-        f"{base}/chat",
-        {"model": model, "messages": messages, "stream": False,
-         "options": {"temperature": temperature, "num_predict": num_predict}},
-        timeout=timeout,
-    )
-    msg = out.get("message") or {}
-    content = _THINK.sub("", msg.get("content") or "").strip()
+    """One /api/chat round-trip; returns plain content (thinking stripped).
+
+    Thinking models (deepseek pro etc.) can burn the whole reply into the separate
+    `message.thinking` field and leave `content` empty — in that case we re-ask
+    once with `think: false`, which the /api/chat `think` param supports.
+    """
+
+    def _once(payload):
+        out = _post_json(f"{base}/chat", payload, timeout=timeout)
+        msg = out.get("message") or {}
+        return _THINK.sub("", msg.get("content") or "").strip()
+
+    payload = {"model": model, "messages": messages, "stream": False,
+               "options": {"temperature": temperature, "num_predict": num_predict}}
+    content = _once(payload)
+    if not content:
+        payload["think"] = False
+        content = _once(payload)
     if not content:
         raise LlmError(
             f"{model} returned an empty message (thinking-only reply? try another model: python hanyu.py models)")

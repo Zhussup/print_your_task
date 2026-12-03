@@ -70,10 +70,14 @@ def pick_model(base, configured, override, save=True):
         names = ollamaio.list_models(base)
         print("· ollama.com models: " + ", ".join(names[:14]) + (" …" if len(names) > 14 else ""))
     except Exception as e:
-        print(f"· could not list models ({e}) — falling back to qwen3:32b, override with --model")
-    m = (next((x for x in names if x.lower().startswith("qwen")), None)
-         or next((x for x in names if "gemma" in x.lower()), None)
-         or (names[0] if names else "qwen3:32b"))
+        print(f"· could not list models ({e}) — falling back to deepseek-v4-pro, override with --model")
+    # Prefer models from Chinese-native labs (better 汉语 prose + math), then gemma.
+    for pref in ("deepseek-v4-pro", "deepseek", "glm-5", "kimi-k3", "qwen", "gemma"):
+        m = next((x for x in names if x.lower().startswith(pref) or pref in x.lower()), None)
+        if m:
+            break
+    else:
+        m = names[0] if names else "deepseek-v4-pro"
     if save and names:
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w", encoding="utf-8") as f:
@@ -110,9 +114,16 @@ def do_sample(_a):
 
 
 def do_bank(a):
+    import bank
     raw, base, gloss, configured = load_cfg()
+    op, size = "build", 120
+    toks = list(a.args or [])
+    for t in toks:
+        if t.isdigit():
+            size = int(t)
+        elif t.lower() in ("build", "fill", "extend"):
+            op = t.lower()
     model = pick_model(base, configured, None)
-    size = a.size or 120
     print(f"· building cached HSK5 vocab bank (+{size} target, glosses in {gloss})…")
     bank.build("chinese", size, gloss, model, base)
     print("· done. handwriting / vocab-test / dictation now draw from it.")
@@ -175,6 +186,7 @@ def do_week(a):
 # ------------------------------------------------------------- parser
 
 def main():
+    ollamaio.load_dotenv(os.path.join(ROOT, ".env"))
     p = argparse.ArgumentParser(prog="hanyu", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -182,8 +194,9 @@ def main():
     sub.add_parser("list", help="show subjects and sheet kinds")
     sub.add_parser("models", help="list cloud models available to your key")
     sub.add_parser("sample", help="render offline demo PDFs (no key needed)")
-    b = sub.add_parser("bank", help="build the cached HSK5 vocab bank")
-    b.add_argument("size", nargs="?", type=int, default=120)
+    b = sub.add_parser("bank", help="build the cached HSK5 vocab bank",
+                       epilog="accepts `bank build 120`, `bank 120` or plain `bank`")
+    b.add_argument("args", nargs="*", type=str, default=[])
     mk = sub.add_parser("make", help="generate one sheet kind")
     mk.add_argument("subject", choices=list(sheets.SPECS))
     mk.add_argument("kind")
