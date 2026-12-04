@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>hanyu · печатные листы</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%239e2b1e'/%3E%3Ctext x='32' y='45' font-size='32' text-anchor='middle' fill='%23fff' font-family='serif' font-weight='700'%3E汉%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f1ebdc; --card:#fbf7ea; --ink:#221d17; --muted:#6f675a;
+  --line:#e1d7c1; --acc:#9e2b1e; --ok:#2e7d4f; --warn:#a33;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:15px/1.55 system-ui,"Segoe UI","Noto Sans SC",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+a{color:var(--acc)}
+.mono,pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,"JetBrains Mono",monospace}
+b{font-weight:650}
+/* ---------- header ---------- */
+header{border-bottom:1px solid var(--line);background:var(--card);margin-bottom:4px}
+.hrow{display:flex;gap:14px;align-items:center;padding:16px 0 12px}
+.seal{flex:0 0 auto;width:46px;height:46px;border-radius:10px;background:var(--acc);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font:700 26px/1 Georgia,"Noto Serif SC",serif;box-shadow:0 1px 3px rgba(60,40,20,.25)}
+h1{margin:0;font:700 20px/1.3 Georgia,"Noto Serif SC",serif;letter-spacing:.2px}
+h1 .zh{color:var(--acc);font-size:15px;margin-left:4px}
+.sub{font-size:13px;color:var(--muted);margin-top:2px}
+.sub b{color:var(--ink)}
+.okc{color:var(--ok);font-weight:700}
+.badc{color:var(--warn);font-weight:700}
+#keywarn{background:#f7e9d4;border:1px solid #e4c79a;color:#7a5211;border-radius:0;
+  font-size:13px;padding:8px 16px}
+main{padding-bottom:6px}
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:16px 18px;margin:14px 0;box-shadow:0 1px 4px rgba(70,50,20,.05)}
+.chead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;
+  font-weight:700;font-size:16px}
+.cheadnote{font-weight:400;font-size:12px;color:var(--muted)}
+.cnum{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:6px;background:var(--acc);color:#fff;
+  font:700 13px/1 Georgia,serif;transform:translateY(3px)}
+/* ---------- subjects ---------- */
+.subgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
+.subj{--acc:#9e2b1e;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;
+  cursor:pointer;text-align:left;font:inherit;color:inherit}
+.subj:hover{border-color:var(--acc)}
+.subj.on{border-color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc);background:color-mix(in srgb,var(--acc) 6%,#fff)}
+.subj .big{font:700 16px/1.2 Georgia,"Noto Serif SC",serif}
+.subj .sm{font-size:12px;color:var(--muted)}
+.subj .tick{margin-left:auto;font-weight:700;color:var(--acc);opacity:0}
+.subj.on .tick{opacity:1}
+.row2{display:flex;align-items:baseline;width:100%;gap:6px}
+/* ---------- kinds ---------- */
+.kinds{display:flex;flex-direction:column;gap:6px}
+.kind{--acc:#9e2b1e;position:relative;display:flex;align-items:baseline;gap:10px;
+  border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px;
+  cursor:pointer;font:inherit;color:inherit;text-align:left}
+.kind:hover{border-color:var(--acc)}
+.kind.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.kind .kzh{font:700 15px/1.3 Georgia,"Noto Serif SC",serif}
+.kind .ken{font-size:12.5px;color:var(--muted)}
+.kind .badge{margin-left:auto;flex:0 0 auto;font-size:11px;border:1px solid var(--line);
+  border-radius:999px;padding:1px 8px;color:var(--muted);background:var(--card)}
+/* ---------- topics ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{--acc:#9e2b1e;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;padding:4px 12px;font:13px/1.4 inherit;color:inherit;
+  cursor:pointer;max-width:100%;white-space:normal;text-align:left}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip .x{opacity:.55;font-weight:700}
+.chip .x:hover{opacity:1}
+.addrow{display:flex;gap:8px;margin-top:10px}
+input[type=text],input[type=number],select{font:inherit;color:inherit;background:#fff;
+  border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input:focus,select{outline:none}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}
+.addrow input{flex:1}
+.btn{--acc:#9e2b1e;border:1px solid var(--line);background:#fff;border-radius:8px;
+  padding:7px 12px;font:inherit;color:inherit;cursor:pointer}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.tiny{font-size:12px;color:var(--muted);margin:8px 0 0}
+/* ---------- options + generate ---------- */
+#optsRow{display:flex;gap:10px;flex-wrap:wrap}
+#optsRow .opt{flex:1;min-width:180px;display:flex;flex-direction:column;gap:4px}
+#optsRow label{font-size:12px;color:var(--muted);font-weight:600}
+.genbtn{display:block;width:100%;--acc:#9e2b1e;background:var(--acc);color:#fff;border:0;
+  border-radius:12px;padding:14px;font:700 16px/1.3 inherit;letter-spacing:.2px;cursor:pointer;
+  margin:0 0 4px;box-shadow:0 2px 6px rgba(60,30,20,.18);transition:transform .06s}
+.genbtn:hover{transform:translateY(-1px)}
+.genbtn:disabled{opacity:.6;cursor:wait;transform:none}
+/* ---------- results ---------- */
+.res{--acc:#9e2b1e;border:1px solid var(--line);border-left:3px solid var(--acc);
+  border-radius:10px;background:#fff;padding:10px 14px;display:flex;gap:12px;align-items:flex-start}
+.res + .res{margin-top:8px}
+.reseal{flex:0 0 auto;width:34px;height:34px;border-radius:8px;background:var(--acc);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font:700 16px/1 Georgia,"Noto Serif SC",serif;overflow:hidden}
+.resmain{flex:1;min-width:0}
+.resttl{font-weight:650;font-size:14px}
+.resfiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px;align-items:center}
+.rf{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--acc);color:var(--acc);
+  background:#fff;border-radius:8px;padding:5px 13px;font-size:13px;text-decoration:none;font-weight:600}
+.rf:hover{background:var(--acc);color:#fff}
+.rf.key{border-color:var(--line);color:var(--muted);font-weight:500}
+.rf.key:hover{border-color:var(--acc);color:var(--acc);background:#fff}
+.restime{flex:0 0 auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-top:3px}
+.tag{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:0 7px;font-size:10.5px;color:var(--muted);margin-left:6px;vertical-align:1px}
+.rlink{color:var(--ink);text-decoration:none}
+.rlink:hover{text-decoration:underline}
+.rkey{color:var(--muted)}
+/* ---------- jobs ---------- */
+.joblist{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.job{--acc:#4a463f;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:13px 16px;box-shadow:0 1px 4px rgba(70,50,20,.05)}
+.jhead{display:flex;align-items:baseline;gap:10px}
+.jtitle{font-weight:700;font-size:14.5px}
+.pill{margin-left:auto;flex:0 0 auto;font-size:11.5px;border-radius:999px;padding:2px 10px;font-weight:600}
+.pill.queued{background:#eee7d6;color:var(--muted)}
+.pill.running{background:#f5e3b8;color:#7a5211;animation:pulse 1.6s infinite}
+.pill.done{background:#d8ecd9;color:var(--ok)}
+.pill.error{background:#f2d7d3;color:var(--warn)}
+@keyframes pulse{50%{opacity:.55}}
+.jerr{margin-top:8px;color:var(--warn);font-size:13px;white-space:pre-wrap}
+.jlog{background:#17140f;color:#e6dcc3;border-radius:9px;font-size:12px;line-height:1.5;
+  padding:10px 12px;margin:9px 0 0;max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.jlog.hide{display:none}
+.jfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.jfoot:empty{margin:0}
+.fl{--acc:#9e2b1e;display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);
+  background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;text-decoration:none;color:inherit}
+.fl:hover{border-color:var(--acc)}
+.fl.key{color:var(--muted)}
+.fldl{font-size:12.5px;text-decoration:none;padding:5px 2px}
+.logbtn{margin-left:auto;border:0;background:none;color:var(--muted);font-size:12px;
+  cursor:pointer;font:inherit;color:var(--muted);padding:4px}
+.logbtn:hover{color:var(--acc);text-decoration:underline}
+/* ---------- recent ---------- */
+table.recent{width:100%;border-collapse:collapse;font-size:13px}
+table.recent td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}
+table.recent td.num{text-align:right;white-space:nowrap;color:var(--muted)}
+.mini{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:11.5px;
+  padding:2px 9px;cursor:pointer;font:inherit;color:inherit;margin-left:auto}
+.mini:hover{border-color:var(--acc);color:var(--acc)}
+footer{padding:18px 16px 26px;text-align:center;color:var(--muted)}
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;
+  background:var(--ink);color:#f4efe2;border-radius:10px;padding:10px 18px;font-size:13.5px;
+  pointer-events:none;transition:all .25s;max-width:90%;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--warn)}
+@media (max-width:560px){
+  .subgrid{grid-template-columns:1fr 1fr}
+  .cheadnote{display:none}
+  .kind.on{box-shadow:inset 2px 0 0 var(--acc)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hrow">
+    <div class="seal">汉</div>
+    <div style="min-width:0">
+      <h1>hanyu <span class="zh">汉语</span>· печатные рабочие листы</h1>
+      <div class="sub" id="statusline">загрузка…</div>
+    </div>
+  </div>
+  <div class="wrap"><div id="keywarn" hidden>Ключа OLLAMA_API_KEY нет (проверь .env рядом с проектом) — генерация закончится ошибкой.
+    Ключ: ollama.com/settings/keys → добавить строку OLLAMA_API_KEY=oz_… в файл .env, затем перезапустить webui.</div></div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="chead"><span class="cnum">一</span>Предмет</div>
+    <div id="subjects" class="subgrid"></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><span class="cnum">二</span>Тип листа</div>
+    <div id="kinds" class="kinds"></div>
+  </section>
+
+  <section class="card" id="topicsCard">
+    <div class="chead"><span class="cnum">三</span>Темы <span class="cheadnote">можно выбрать несколько — по листу на тему; пусто = случайная, как в CLI</span></div>
+    <div id="topics" class="chips"></div>
+    <div id="addRow" class="addrow">
+      <input id="customTopic" type="text" placeholder="своя тема — любой текст на любом языке">
+      <button id="addTopic" class="btn">＋ добавить</button>
+    </div>
+    <p class="tiny" id="topicNote"></p>
+  </section>
+
+  <section class="card" id="optsRow">
+    <div class="opt" id="nWrap" hidden>
+      <label id="nLabel" for="nInput">сколько</label>
+      <input id="nInput" type="number" inputmode="numeric">
+    </div>
+    <div class="opt">
+      <label for="modelInp">модель</label>
+      <input id="modelInp" type="text" list="modelList" spellcheck="false">
+      <datalist id="modelList"></datalist>
+    </div>
+    <div class="opt" style="flex:0 0 160px">
+      <label for="glossSel">глоссы (config.toml)</label>
+      <select id="glossSel"><option value="english">english</option><option value="russian">russian</option></select>
+    </div>
+  </section>
+
+  <button id="generate" class="genbtn">Сгенерировать PDF</button>
+  <div class="tiny" style="text-align:center;margin-top:6px">каждый лист = один запрос к ollama.com · к каждому листу идёт ответник (_KEY)</div>
+</main>
+
+<section id="results" class="wrap card" hidden></section>
+
+<section id="jobs" class="wrap joblist"></section>
+
+<section class="wrap card">
+  <div class="chead">Готовые листы <button id="refresh" class="mini">обновить</button></div>
+  <table class="recent"><tbody id="recent"></tbody></table>
+</section>
+
+<footer class="tiny">hanyu · печатается, чтобы решаться на бумаге · CLI по-прежнему работает: python3 hanyu.py make …</footer>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+const RU = {chinese: "китайский", english: "английский", math: "математика", technical: "техническое чтение"};
+const KIND_RU = {
+  "handwriting": "прописи 田字格", "reading": "чтение", "cloze": "заполнение пропусков",
+  "vocab-test": "чек слов", "dictation": "диктант", "writing-task2": "эссе Task 2",
+  "vocab-upgrade": "словарный апгрейд", "error-hunt": "поиск ошибок",
+  "speaking-card": "карточка спикера", "lesson": "мини-урок", "drill": "быстрый повтор",
+};
+const TOPIC_NOTE = {
+  "writing-task2": "тема = полный IELTS-вопрос — можно вписать свой.",
+  "grammar":       "тема = грамматический фокус листа (можно свой, напр. «把-конструкции»).",
+  "vocab-upgrade": "тема = лексическое поле (можно своё).",
+  "error-hunt":    "тема = стиль текстов (можно свой).",
+  "speaking-card": "тема = cue card для Part 2 (можно свою).",
+};
+
+let META = null;
+const sel = {subject: null, kIndex: 0, topics: new Set(), extra: new Set(), model: "", gloss: ""};
+const expanded = new Set();
+const scrollMemo = new Map();
+let toastTimer = null;
+
+const curSubj = () => META.subjects.find(s => s.subject === sel.subject) || META.subjects[0];
+const curKind = () => curSubj().kinds[sel.kIndex] || curSubj().kinds[0];
+const kindList = () => curSubj().kinds;
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok && !j.error) j.error = "HTTP " + r.status;
+  return j;
+}
+
+function toast(msg, bad) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.toggle("bad", !!bad);
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+/* ---------------- state changes ---------------- */
+
+function pickSubject(subject) {
+  if (sel.subject === subject) return;
+  sel.subject = subject; sel.kIndex = 0;
+  sel.topics.clear();
+  renderAll();
+}
+
+function pickKind(i) {
+  if (sel.kIndex === i) return;
+  sel.kIndex = i; sel.topics.clear();
+  renderKinds(); renderTopics(); renderOpts();
+}
+
+function toggleTopic(t) {
+  sel.topics.has(t) ? sel.topics.delete(t) : sel.topics.add(t);
+  renderTopics(); renderGenBtn();
+}
+
+function addCustom() {
+  const inp = $("#customTopic");
+  const v = inp.value.trim().slice(0, 300);
+  if (!v) return;
+  sel.extra.add(v); sel.topics.add(v);
+  inp.value = "";
+  renderTopics(); renderGenBtn();
+}
+
+function rmCustom(v) {
+  sel.extra.delete(v); sel.topics.delete(v);
+  renderTopics(); renderGenBtn();
+}
+
+/* ---------------- rendering ---------------- */
+
+function renderHeader() {
+  $("#statusline").innerHTML =
+    `модель <b>${esc(META.model)}</b> · банк <b>${META.bank}</b> слов · ключ ` +
+    (META.has_key ? '<span class="okc">✓ найден</span>' : '<span class="badc">нет</span>');
+  $("#keywarn").hidden = META.has_key;
+}
+
+function renderSubjects() {
+  $("#subjects").innerHTML = META.subjects.map(s => `
+    <button class="subj ${s.subject === sel.subject ? "on" : ""}" style="--acc:${esc(s.accent)}" data-subject="${esc(s.subject)}">
+      <span class="row2"><span class="big" style="color:${esc(s.accent)}">${esc(s.label)}</span><span class="tick">✓</span></span>
+      <span class="sm">${esc(RU[s.subject] || s.subject)}</span>
+    </button>`).join("");
+}
+
+function renderKinds() {
+  const s = curSubj();
+  $("#kinds").innerHTML = kindList().map((k, i) => `
+    <button class="kind ${i === sel.kIndex ? "on" : ""}" style="--acc:${esc(s.accent)}" data-kind-i="${i}">
+      <span class="kzh">${esc(k.zh)}</span>
+      <span class="ken">${esc(k.en)}</span>
+      ${k.topics ? "" : '<span class="badge">банк слов</span>'}
+    </button>`).join("");
+}
+
+function renderTopics() {
+  const k = curKind(), note = $("#topicNote");
+  if (!k.topics) {
+    $("#topics").innerHTML = "";
+    $("#addRow").style.display = "none";
+    note.textContent = `Тему здесь не выбирают: лист собирается из банка слов (${META.bank} слов, недавние не повторяются).`;
+    return;
+  }
+  $("#addRow").style.display = "";
+  note.textContent = TOPIC_NOTE[k.kind] || "Пусто = случайная тема, как у CLI.";
+  const all = [...new Set([...k.topics, ...sel.extra])];
+  $("#topics").innerHTML = all.map(t => {
+    const custom = sel.extra.has(t) && !k.topics.includes(t);
+    const inner = t
+      + (custom ? `<span class="x" data-rm="${esc(t)}" title="убрать">✕</span>` : "");
+    return `<button class="chip ${sel.topics.has(t) ? "on" : ""}" style="--acc:${esc(curSubj().accent)}" data-topic="${esc(t)}">${inner}</button>`;
+  }).join("");
+}
+
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(b / 1024)) + " КБ";
+const fmtDate = m => new Date(m * 1000).toLocaleDateString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+
+/* 2026-12-04_chinese_grammar_2_KEY.pdf → {subject, kind, seq, key} */
+function parsePdf(p) {
+  const m = p.split("/").pop().match(/^(\d{4}-\d{2}-\d{2})_([a-z]+)_(.+?)(?:_(\d+))?(_KEY)?\.pdf$/);
+  return m ? {date: m[1], subject: m[2], kind: m[3], seq: m[4] ? +m[4] : 0, key: !!m[5]} : null;
+}
+function findSpec(subject, kind) {
+  const s = META.subjects.find(x => x.subject === subject);
+  return s ? s.kinds.find(k => k.kind === kind) : null;
+}
+function subjLabel(subject) {
+  const s = META.subjects.find(x => x.subject === subject);
+  return s ? s.label : subject;
+}
+function humanSheet(p) {
+  const zh = (findSpec(p.subject, p.kind) || {}).zh || p.kind;
+  const ru = KIND_RU[p.kind];
+  return `${subjLabel(p.subject)} · ${zh}${ru ? ` — ${ru}` : ""}`;
+}
+
+function renderOpts() {
+  const k = curKind();
+  const nW = $("#nWrap"), nIn = $("#nInput");
+  if (k.n_hints) {
+    nW.hidden = false;
+    $("#nLabel").textContent = `Сколько ${esc(k.n_hints[0])} (${k.n_hints[1]}–${k.n_hints[2]})`;
+    nIn.min = k.n_hints[1]; nIn.max = k.n_hints[2];
+    if (!nIn.value || String(nIn.value) === nW.dataset.was) nIn.placeholder = k.default_n;
+  } else nW.hidden = true;
+  nW.dataset.was = nIn.value || "";
+  const mi = $("#modelInp");
+  mi.placeholder = META.model;
+  $("#modelList").innerHTML = META.models.map(m => `<option value="${esc(m)}">`).join("");
+  $("#glossSel").value = sel.gloss || META.gloss;
+}
+
+function renderRecent() {
+  const tb = $("#recent");
+  const rs = META.recent || [];
+  if (!rs.length) {
+    tb.innerHTML = '<tr><td style="color:var(--muted)">пока ничего — сгенерируй первый лист</td></tr>';
+    return;
+  }
+  tb.innerHTML = rs.slice(0, 30).map(f => {
+    const p = parsePdf(f.path);
+    const title = p ? humanSheet(p) + (p.seq ? ` · лист ${p.seq}` : "")
+                    : f.path.split("/").pop();
+    const tag = p && p.key ? '<span class="tag">ответник</span>' : "";
+    const folder = !p && f.path.includes("/") ? `<span class="tiny">${esc(f.path.split("/")[0])}</span>` : "";
+    return `<tr><td><a class="rlink${p && p.key ? " rkey" : ""}" href="/api/file?path=${encodeURIComponent(f.path)}" target="_blank" rel="noopener" title="${esc(f.path)}">${esc(title)}${tag}</a>${folder}</td>
+    <td class="num">${fmtDate(f.mtime)}</td><td class="num">${fmtSize(f.size)}</td>
+    <td class="num"><a href="/api/file?path=${encodeURIComponent(f.path)}&dl=1" download title="скачать">⬇</a></td></tr>`;
+  }).join("");
+}
+
+function genBtnLabel() {
+  return sel.topics.size > 1 ? `Сгенерировать PDF × ${sel.topics.size}`
+       : sel.topics.size === 1 ? "Сгенерировать PDF (1 тема)"
+       : "Сгенерировать PDF (случайная тема)";
+}
+
+function renderGenBtn() {
+  const b = $("#generate");
+  b.textContent = genBtnLabel();
+  b.style.setProperty("--acc", curSubj().accent);
+}
+
+function renderAll() {
+  renderHeader(); renderSubjects(); renderKinds(); renderTopics(); renderOpts(); renderRecent(); renderGenBtn();
+}
+
+/* ---------------- generate + jobs ---------------- */
+
+async function generate() {
+  if (!META) return;
+  if (!META.has_key) { toast("Нет ключа OLLAMA_API_KEY — см. баннер сверху", true); return; }
+  const k = curKind();
+  let n = null;
+  if (k.n_hints) {
+    n = parseInt($("#nInput").value, 10);
+    if (isNaN(n)) n = k.default_n;
+  }
+  const payload = {subject: sel.subject, kind: k.kind, topics: [...sel.topics].slice(0, 10)};
+  if (typeof n === "number") payload.n = n;
+  const m = $("#modelInp").value.trim();
+  if (m) payload.model = m.slice(0, 80);
+  const btn = $("#generate");
+  btn.disabled = true;
+  try {
+    const r = await api("/api/generate", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)});
+    if (r.error) { toast("Не получилось: " + r.error, true); return; }
+    toast(r.jobs.length > 1 ? `В очереди ${r.jobs.length} листа — по PDF на тему` : "Задача в очереди ✓");
+    sel.topics.clear();
+    renderTopics(); renderGenBtn();
+    recentPending = true;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+const STATUS_RU = {queued: "в очереди", running: "генерируется…", done: "готово", error: "ошибка"};
+
+function renderResults(jobs) {
+  const box = $("#results");
+  const done = (jobs || []).filter(j => j.status === "done" && j.files && j.files.length);
+  if (!done.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="chead"><span class="cnum" style="background:var(--ok)">✓</span>Результаты <span class="cheadnote">этой сессии — открывай и печатай; вся история в таблице ниже</span></div>`
+    + done.slice(0, 10).map(j => {
+      const btns = j.files.map(f => {
+        const p = parsePdf(f);
+        const isKey = f.includes("_KEY");
+        const seq = p && p.seq ? ` №${p.seq}` : "";
+        return (isKey
+          ? `<a class="rf key" href="/api/file?path=${encodeURIComponent(f)}" target="_blank" rel="noopener">🗝 ответник${seq}</a>`
+          : `<a class="rf" href="/api/file?path=${encodeURIComponent(f)}" target="_blank" rel="noopener">📄 лист${seq}</a>`)
+          + `<a class="fldl" href="/api/file?path=${encodeURIComponent(f)}&dl=1" download title="скачать PDF">⬇</a>`;
+      }).join(" ");
+      return `<div class="res" style="--acc:${esc(j.accent)}">
+        <span class="reseal">${esc((j.label || "•").charAt(0))}</span>
+        <div class="resmain"><div class="resttl">${esc(j.label)}</div><div class="resfiles">${btns}</div></div>
+        ${j.t ? `<div class="restime">${esc(fmtDate(j.t))}</div>` : ""}
+      </div>`;
+    }).join("");
+}
+
+let lastJobs = [];
+
+function renderJobs(jobs) {
+  renderResults(jobs);
+  const box = $("#jobs");
+  if (!jobs.length) { box.innerHTML = ""; return; }
+  box.querySelectorAll("pre[data-j]").forEach(p => scrollMemo.set(p.dataset.j, p));
+  box.innerHTML = jobs.map(j => {
+    const isActive = j.status === "queued" || j.status === "running";
+    const showLog = expanded.has(j.id) || isActive;
+    const files = (j.files || []).map(f => {
+      const isKey = f.includes("_KEY");
+      const p = parsePdf(f);
+      const seq = p && p.seq ? ` №${p.seq}` : "";
+      return `<a class="fl ${isKey ? "key" : ""}" href="/api/file?path=${encodeURIComponent(f)}" target="_blank" rel="noopener">${isKey ? "🗝 ответник" : "📄 лист"}${seq}</a><a class="fldl" href="/api/file?path=${encodeURIComponent(f)}&dl=1" download title="скачать">⬇</a>`;
+    }).join(" ");
+    return `<section class="job" style="--acc:${esc(j.accent)}">
+      <div class="jhead"><span class="jtitle">${esc(j.label)}</span><span class="pill ${j.status}">${STATUS_RU[j.status] || esc(j.status)}</span></div>
+      ${j.error ? `<div class="jerr">${esc(j.error)}</div>` : ""}
+      <pre class="jlog ${showLog ? "" : "hide"}" data-j="${esc(j.id)}">${esc((j.log || []).join("\n"))}</pre>
+      ${files || showLog || j.error ? `<div class="jfoot">${files}<button class="logbtn" data-logtoggle="${esc(j.id)}">${showLog ? "скрыть лог" : "лог"}</button></div>` : ""}
+    </section>`;
+  }).join("");
+  box.querySelectorAll("pre[data-j]").forEach(p => {
+    const prev = scrollMemo.get(p.dataset.j);
+    const atBottom = prev ? prev.scrollTop + prev.clientHeight >= prev.scrollHeight - 24 : true;
+    p.scrollTop = atBottom ? p.scrollHeight : (prev ? prev.scrollTop : 0);
+  });
+}
+
+let recentPending = false;
+
+async function pollJobs() {
+  const r = await api("/api/jobs");
+  lastJobs = r.jobs || [];
+  const active = jobs.some(j => j.status === "queued" || j.status === "running");
+  if (recentPending && lastJobs.length && !active) {
+    recentPending = false;
+    await loadMeta(true);   // refreshes recent + bank count, keeps selection
+  }
+  renderJobs(lastJobs);
+  setTimeout(pollJobs, active ? 1200 : 4000);
+}
+
+async function loadMeta(keepSelection) {
+  const keepK = keepSelection ? curKindMaybe() : null;
+  META = await api("/api/meta");
+  if (META.error) { toast("Ошибка /api/meta: " + META.error, true); return; }
+  if (!keepSelection || !keepK || !META.subjects.some(s => s.subject === keepK.subject)) {
+    if (!sel.subject || !META.subjects.some(s => s.subject === sel.subject)) sel.subject = META.subjects[0].subject;
+    if (sel.kIndex >= kindList().length) sel.kIndex = 0;
+  } else {
+    // kind may have vanished between reloads — clamp
+    if (sel.kIndex >= kindList().length) sel.kIndex = 0;
+  }
+  renderAll();
+}
+
+function curKindMaybe() {
+  try { return {subject: curSubj().subject, kind: curKind().kind}; } catch (e) { return null; }
+}
+
+/* ---------------- wiring ---------------- */
+
+document.addEventListener("click", e => {
+  const rm = e.target.closest("[data-rm]");
+  if (rm) { rmCustom(rm.dataset.rm); return; }
+  const subj = e.target.closest("[data-subject]");
+  if (subj) { pickSubject(subj.dataset.subject); return; }
+  const kindBtn = e.target.closest("[data-kind-i]");
+  if (kindBtn) { pickKind(+kindBtn.dataset.kindI); return; }
+  const lt = e.target.closest("[data-logtoggle]");
+  if (lt) {
+    const id = lt.dataset.logtoggle;
+    expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+    if (lastJobs.length) renderJobs(lastJobs);
+    return;
+  }
+  const refresh = e.target.closest("#refresh");
+  if (refresh) { loadMeta(true); return; }
+  const chip = e.target.closest("[data-topic]");
+  if (chip) { toggleTopic(chip.dataset.topic); }
+});
+
+$("#addTopic").addEventListener("click", addCustom);
+$("#customTopic").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); addCustom(); }
+});
+$("#modelInp").addEventListener("input", e => { sel.model = e.target.value.trim(); });
+$("#glossSel").addEventListener("change", async e => {
+  const v = e.target.value;
+  sel.gloss = v;
+  const r = await api("/api/config", {method: "POST", headers: {"Content-Type": "application/json"},
+                                      body: JSON.stringify({gloss: v})});
+  if (r.error) toast("Не сохранилось: " + r.error, true);
+  else toast("config.toml обновлён: глоссы " + v);
+});
+$("#generate").addEventListener("click", generate);
+
+loadMeta(false);
+pollJobs();
+</script>
+</body>
+</html>

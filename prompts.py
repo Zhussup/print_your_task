@@ -87,11 +87,14 @@ Requirements:
 - answers: the {n} correct words in order of the blanks. Every answer must be spelled EXACTLY as in the bank."""
 
 
-def zh_grammar(rng, n_a=8, n_b=6):
-    focus = rng.choice(["把 sentences and resultative complements", "the aspect markers 了/过/着",
-                        "conjunctions: 尽管/虽然/即使 and 而/却", "离合词 and 离词 extensions",
-                        "comparing 比/更/最 structures", "directional complements and 起来/下去",
-                        "副词: 竟然 vs. 居然, 往往 vs. 常常, 几乎 vs. 差点"])
+FOCUS_GRAMMAR = ["把 sentences and resultative complements", "the aspect markers 了/过/着",
+                 "conjunctions: 尽管/虽然/即使 and 而/却", "离合词 and 离词 extensions",
+                 "comparing 比/更/最 structures", "directional complements and 起来/下去",
+                 "副词: 竟然 vs. 居然, 往往 vs. 常常, 几乎 vs. 差点"]
+
+
+def zh_grammar(rng, n_a=8, n_b=6, focus=None):
+    focus = focus or rng.choice(FOCUS_GRAMMAR)
     return f"""Write ONE Chinese grammar exercise at HSK 4/5 level. Focus of this sheet: {focus}.
 
 Return exactly this JSON: {{
@@ -154,12 +157,15 @@ Requirements:
 - opens: 2 paraphrase/summary tasks of the IELTS "explain in your own words" kind, each with a model answer under 30 words that does NOT recycle the passage's wording."""
 
 
-def en_writing(rng):
-    q = rng.choice(["Some universities permit students to use AI tools freely in written assignments; others ban them outright. Discuss both views and give your own opinion.",
-                    "Many adults struggle to keep up hobbies they loved as children, while others turn hobbies into careers and lose the joy. Discuss both views and give your own opinion.",
-                    "Cities increasingly charge drivers to enter the centre. Some celebrate this; others see it as discriminatory. Discuss both views and give your own opinion.",
-                    "Companies now advertise 'unlimited holidays' instead of fixed leave. Does this protect workers' freedom or erode it? Discuss both views and give your own opinion.",
-                    "Public money spent on preserving minority languages is money well spent. To what extent do you agree?"])
+WRITING_QS = ["Some universities permit students to use AI tools freely in written assignments; others ban them outright. Discuss both views and give your own opinion.",
+              "Many adults struggle to keep up hobbies they loved as children, while others turn hobbies into careers and lose the joy. Discuss both views and give your own opinion.",
+              "Cities increasingly charge drivers to enter the centre. Some celebrate this; others see it as discriminatory. Discuss both views and give your own opinion.",
+              "Companies now advertise 'unlimited holidays' instead of fixed leave. Does this protect workers' freedom or erode it? Discuss both views and give your own opinion.",
+              "Public money spent on preserving minority languages is money well spent. To what extent do you agree?"]
+
+
+def en_writing(rng, q=None):
+    q = q or rng.choice(WRITING_QS)
     return f"""Prepare one IELTS Academic Writing Task 2 practice sheet.
 
 Question: {q}
@@ -185,9 +191,12 @@ Requirements:
 - essay: cohesive but not formulaic; do not begin both paragraphs "Firstly/Secondly"; use at least 6 chunks from the lexical pack."""
 
 
-def en_upgrade(rng):
-    flavor = rng.choice(["workplace and management", "climate and environment", "science news reporting",
-                         "education and universities", "media, information and persuasion", "cities and transport"])
+UPGRADE_FIELDS = ["workplace and management", "climate and environment", "science news reporting",
+                  "education and universities", "media, information and persuasion", "cities and transport"]
+
+
+def en_upgrade(rng, flavor=None):
+    flavor = flavor or rng.choice(UPGRADE_FIELDS)
     return f"""Create ONE 'upgrade your lexicon' worksheet at CEFR C1→C2. Semantic field for this sheet: {flavor}.
 
 Return exactly this JSON: {{"items":[ … ]}} — a list of EXACTLY 38 objects CONCATENATED in this order:
@@ -204,8 +213,11 @@ Rules:
 - Every note is one line, plain English."""
 
 
-def en_errors(rng, n=12):
-    arena = rng.choice(["news reports", "business emails", "popular-science articles", "university seminar talk"])
+ERROR_ARENAS = ["news reports", "business emails", "popular-science articles", "university seminar talk"]
+
+
+def en_errors(rng, n=12, arena=None):
+    arena = arena or rng.choice(ERROR_ARENAS)
     return f"""Create ONE 'find and fix the error' worksheet for a strong C1 learner (IELTS 7). Sentences are drafted {arena} style.
 
 Return exactly this JSON: {{"items":[{{"bad":"sentence with exactly one error","fixed":"corrected sentence","label":"error type in 3-6 words","why":"one-line explanation"}}]}}
@@ -216,12 +228,15 @@ Requirements:
 - label uses standard terminology. why is one clear line."""
 
 
-def en_speaking(rng):
-    part2 = rng.choice(["Describe a skill you learned mostly on your own.",
-                        "Describe a time you had to explain something complicated to a child.",
-                        "Describe a piece of old technology that you still miss.",
-                        "Describe a place in your city that has changed more than you expected.",
-                        "Describe a decision you made slowly and why it took so long."])
+SPEAKING_CUES = ["Describe a skill you learned mostly on your own.",
+                 "Describe a time you had to explain something complicated to a child.",
+                 "Describe a piece of old technology that you still miss.",
+                 "Describe a place in your city that has changed more than you expected.",
+                 "Describe a decision you made slowly and why it took so long."]
+
+
+def en_speaking(rng, part2=None):
+    part2 = part2 or rng.choice(SPEAKING_CUES)
     return f"""Create ONE IELTS Speaking practice sheet (printable cue card). Part 2 cue: "{part2}".
 
 Return exactly this JSON: {{

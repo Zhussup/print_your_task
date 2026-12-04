@@ -37,9 +37,11 @@ def generate(prompt, check, *, temperature=0.8, num_predict=4096, label=""):
 
 
 class Spec:
-    def __init__(self, kind, zh, en, default_n, gen, rnd, temp):
+    def __init__(self, kind, zh, en, default_n, gen, rnd, temp, topics=None, n_hints=None):
         self.kind, self.zh, self.en = kind, zh, en
         self.default_n, self.gen, self.render, self.temp = default_n, gen, rnd, temp
+        self.topics = topics        # selectable topic list (or None — bank-driven kinds)
+        self.n_hints = n_hints      # (label, min, max) when the item count is a real knob
 
 
 SPECS = {}
@@ -61,8 +63,8 @@ def kinds(subject):
 #  汉语 — HSK 4 → 5
 # ======================================================================
 
-def gen_zh_reading(rng, n):
-    topic = rng.choice(prompts.TOPICS_ZH)
+def gen_zh_reading(rng, n, topic=None):
+    topic = topic or rng.choice(prompts.TOPICS_ZH)
     print(f"  · theme: {topic}")
     return generate(prompts.zh_reading(topic, CFG["gloss"], rng), V.zh_reading,
                     temperature=0.85, label="zh/reading")
@@ -89,7 +91,7 @@ def render_zh_reading(data):
     return "".join(b), "".join(k)
 
 
-def gen_handwriting(rng, n):
+def gen_handwriting(rng, n, topic=None):
     import bank
     words = bank.sample("chinese", n, rng)
     return {"words": words}
@@ -108,8 +110,8 @@ def render_handwriting(data):
     return "".join(b), None
 
 
-def gen_zh_cloze(rng, n):
-    topic = rng.choice(prompts.TOPICS_ZH)
+def gen_zh_cloze(rng, n, topic=None):
+    topic = topic or rng.choice(prompts.TOPICS_ZH)
     print(f"  · theme: {topic}")
     return generate(prompts.zh_cloze(topic, 10, rng), lambda d: V.zh_cloze(d, 10),
                     temperature=0.85, label="zh/cloze")
@@ -127,8 +129,8 @@ def render_zh_cloze(data):
     return "".join(b), "".join(k)
 
 
-def gen_zh_grammar(rng, n):
-    return generate(prompts.zh_grammar(rng), V.zh_grammar, temperature=0.7,
+def gen_zh_grammar(rng, n, topic=None):
+    return generate(prompts.zh_grammar(rng, focus=topic), V.zh_grammar, temperature=0.7,
                     label="zh/grammar")
 
 
@@ -155,7 +157,7 @@ def render_zh_grammar(data):
     return "".join(b), "".join(k)
 
 
-def gen_zh_vocabtest(rng, n):
+def gen_zh_vocabtest(rng, n, topic=None):
     import bank
     words = bank.sample("chinese", 12, rng)
     tr = generate(prompts.zh_translation([w["word"] for w in words[:6]], 5),
@@ -181,7 +183,7 @@ def render_zh_vocabtest(data):
     return "".join(b), "".join(k)
 
 
-def gen_zh_dictation(rng, n):
+def gen_zh_dictation(rng, n, topic=None):
     import bank
     words = bank.sample("chinese", min(n, 8) + 2, rng)
     return generate(prompts.zh_dictation([w["word"] for w in words], n),
@@ -203,25 +205,25 @@ def render_zh_dictation(data):
 
 SPECS["chinese"] = [
     Spec("handwriting", "随手写 · 田字格", "Handwriting grid · HSK 5 words",
-         6, gen_handwriting, render_handwriting, 0.0),
+         6, gen_handwriting, render_handwriting, 0.0, n_hints=("слов", 3, 12)),
     Spec("reading", "阅读理解", "Reading comprehension",
-         1, gen_zh_reading, render_zh_reading, 0.85),
+         1, gen_zh_reading, render_zh_reading, 0.85, topics=prompts.TOPICS_ZH),
     Spec("cloze", "选词填空", "Word-bank cloze",
-         1, gen_zh_cloze, render_zh_cloze, 0.85),
+         1, gen_zh_cloze, render_zh_cloze, 0.85, topics=prompts.TOPICS_ZH),
     Spec("grammar", "语法练习", "Grammar + 病句纠错",
-         1, gen_zh_grammar, render_zh_grammar, 0.7),
+         1, gen_zh_grammar, render_zh_grammar, 0.7, topics=prompts.FOCUS_GRAMMAR),
     Spec("vocab-test", "词汇测验", "Vocabulary test",
          1, gen_zh_vocabtest, render_zh_vocabtest, 0.7),
     Spec("dictation", "看拼音写汉字", "Pinyin → characters",
-         10, gen_zh_dictation, render_zh_dictation, 0.7),
+         10, gen_zh_dictation, render_zh_dictation, 0.7, n_hints=("предложений", 4, 14)),
 ]
 
 # ======================================================================
 #  English — C1 → C2
 # ======================================================================
 
-def gen_en_reading(rng, n):
-    topic = rng.choice(prompts.TOPICS_EN)
+def gen_en_reading(rng, n, topic=None):
+    topic = topic or rng.choice(prompts.TOPICS_EN)
     print(f"  · theme: {topic}")
     return generate(prompts.en_reading(topic, rng), lambda d: V.en_text(d, "en-reading"),
                     temperature=0.9, label="en/reading")
@@ -251,8 +253,8 @@ def render_en_reading(data):
     return "".join(b), "".join(k)
 
 
-def gen_en_writing(rng, n):
-    return generate(prompts.en_writing(rng), V.en_writing, temperature=0.85,
+def gen_en_writing(rng, n, topic=None):
+    return generate(prompts.en_writing(rng, topic), V.en_writing, temperature=0.85,
                     label="en/writing")
 
 
@@ -279,8 +281,8 @@ def render_en_writing(data):
     return "".join(b), "".join(k)
 
 
-def gen_en_upgrade(rng, n):
-    return generate(prompts.en_upgrade(rng), V.en_upgrade_all, temperature=0.8,
+def gen_en_upgrade(rng, n, topic=None):
+    return generate(prompts.en_upgrade(rng, topic), V.en_upgrade_all, temperature=0.8,
                     label="en/upgrade")
 
 
@@ -325,8 +327,8 @@ def render_en_upgrade(data):
     return "".join(b), "".join(k)
 
 
-def gen_en_errors(rng, n):
-    return generate(prompts.en_errors(rng, 12), lambda d: V.en_items3(d, 12, "err"),
+def gen_en_errors(rng, n, topic=None):
+    return generate(prompts.en_errors(rng, 12, topic), lambda d: V.en_items3(d, 12, "err"),
                     temperature=0.7, label="en/errors")
 
 
@@ -344,8 +346,8 @@ def render_en_errors(data):
     return "".join(b), "".join(k)
 
 
-def gen_en_speaking(rng, n):
-    return generate(prompts.en_speaking(rng), V.en_speaking, temperature=0.85,
+def gen_en_speaking(rng, n, topic=None):
+    return generate(prompts.en_speaking(rng, topic), V.en_speaking, temperature=0.85,
                     label="en/speaking")
 
 
@@ -366,23 +368,23 @@ def render_en_speaking(data):
 
 SPECS["english"] = [
     Spec("reading", "Reading — C2", "Reading comprehension", 1,
-         gen_en_reading, render_en_reading, 0.9),
+         gen_en_reading, render_en_reading, 0.9, topics=prompts.TOPICS_EN),
     Spec("writing-task2", "Writing Task 2", "IELTS writing + planner", 1,
-         gen_en_writing, render_en_writing, 0.85),
+         gen_en_writing, render_en_writing, 0.85, topics=prompts.WRITING_QS),
     Spec("vocab-upgrade", "Lexicon — C1→C2", "Vocabulary upgrade drills", 1,
-         gen_en_upgrade, render_en_upgrade, 0.8),
+         gen_en_upgrade, render_en_upgrade, 0.8, topics=prompts.UPGRADE_FIELDS),
     Spec("error-hunt", "Error hunt", "Find & fix one error per sentence", 1,
-         gen_en_errors, render_en_errors, 0.7),
+         gen_en_errors, render_en_errors, 0.7, topics=prompts.ERROR_ARENAS),
     Spec("speaking-card", "Speaking card", "Part 2 cue card + Part 3", 1,
-         gen_en_speaking, render_en_speaking, 0.85),
+         gen_en_speaking, render_en_speaking, 0.85, topics=prompts.SPEAKING_CUES),
 ]
 
 # ======================================================================
 #  Math — admission level
 # ======================================================================
 
-def gen_math_lesson(rng, n):
-    topic = rng.choice(prompts.TOPICS_MATH)
+def gen_math_lesson(rng, n, topic=None):
+    topic = topic or rng.choice(prompts.TOPICS_MATH)
     print(f"  · topic: {topic}")
     return generate(prompts.math_lesson(topic), lambda d: V.math_lesson(d, 8),
                     temperature=0.5, num_predict=6000, label="math/lesson")
@@ -412,8 +414,8 @@ def render_math_lesson(data):
     return "".join(b), "".join(k)
 
 
-def gen_math_drill(rng, n):
-    topic = rng.choice(prompts.TOPICS_MATH)
+def gen_math_drill(rng, n, topic=None):
+    topic = topic or rng.choice(prompts.TOPICS_MATH)
     print(f"  · topic: {topic}")
     return generate(prompts.math_drill(topic, 16), lambda d: V.math_drill(d, 16),
                     temperature=0.5, num_predict=5000, label="math/drill")
@@ -443,17 +445,17 @@ def render_math_drill(data):
 
 SPECS["math"] = [
     Spec("lesson", "数学讲练", "Mini-lesson + problem set", 1,
-         gen_math_lesson, render_math_lesson, 0.5),
+         gen_math_lesson, render_math_lesson, 0.5, topics=prompts.TOPICS_MATH),
     Spec("drill", "数学速练", "16 quick drills", 1,
-         gen_math_drill, render_math_drill, 0.5),
+         gen_math_drill, render_math_drill, 0.5, topics=prompts.TOPICS_MATH),
 ]
 
 # ======================================================================
 #  Technical reading (English medium)
 # ======================================================================
 
-def gen_tech_reading(rng, n):
-    topic = rng.choice(prompts.TOPICS_TECH)
+def gen_tech_reading(rng, n, topic=None):
+    topic = topic or rng.choice(prompts.TOPICS_TECH)
     print(f"  · topic: {topic}")
     return generate(prompts.tech_reading(topic, rng), lambda d: V.en_text(d, "tech-reading"),
                     temperature=0.6, label="tech/reading")
@@ -461,19 +463,20 @@ def gen_tech_reading(rng, n):
 
 SPECS["technical"] = [
     Spec("reading", "技术阅读", "technical reading — C1+", 1,
-         gen_tech_reading, render_en_reading, 0.6),
+         gen_tech_reading, render_en_reading, 0.6, topics=prompts.TOPICS_TECH),
 ]
 
 
 # ======================================================================
 
-def run(subject, kind, n, out_dir=None):
+def run(subject, kind, n, out_dir=None, topic=None):
+    """topic=None → the kind's own random topic pick (exactly the CLI behaviour)."""
     sp = spec(subject, kind)
     rng = random.Random()
     out_dir = out_dir or os.path.join(ROOT, "worksheets")
     os.makedirs(out_dir, exist_ok=True)
     print(f"→ {subject}/{kind}: generating content…")
-    data = sp.gen(rng, n)
+    data = sp.gen(rng, n, topic)
     body, key = sp.render(data)
     base = f"{datetime.date.today().isoformat()}_{subject}_{kind}"
     path = os.path.join(out_dir, base)

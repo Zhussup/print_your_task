@@ -57,8 +57,25 @@ python hanyu.py week                      # Mon–Fri plan page + 15 sheets + ke
 python hanyu.py week --plan-only          # just the plan page, no key needed
 ```
 
-Sheets land in `worksheets/` (a `week-YYYY-MM-DD/` folder for `week`). Each run picks
-a fresh topic, so two runs never give the same sheet. The vocab bank (`cache/`) is
+### Web UI — pick your topics
+
+```bash
+python3 webui.py                          # → http://127.0.0.1:8080
+python3 webui.py --port 9000
+python3 webui.py --host 0.0.0.0           # reach it from the phone on the same Wi-Fi
+```
+
+Same pipeline as the CLI, in the browser: subject → sheet kind → **topics**
+(multi-select; take any of the built-in pools or type your own — one PDF per
+topic), item counts where they make sense (handwriting words, dictation
+sentences), a model override, and the gloss-language switch from `config.toml`.
+Jobs run one at a time with their console log in the card; finished sheets and
+`_KEY` files open/download right from the "Готовые листы" table. Stdlib only —
+no new dependencies.
+
+Sheets land in `worksheets/` (a `week-YYYY-MM-DD/` folder for `week`). CLI runs
+pick a fresh topic on their own; in the web UI you pick the topics instead
+(any built-in pool entry or a custom phrase). The vocab bank (`cache/`) is
 built once and reused so word-heavy sheets don't burn credits re-generating lists.
 
 ## Config — `config.toml`
@@ -83,8 +100,8 @@ built once and reused so word-heavy sheets don't burn credits re-generating list
 
 ```
 hanyu.py    CLI        prompts.py   prompt builders   validate.py  JSON checks + repair data
-ollamaio.py cloud API  bank.py      vocab bank        sheets.py    kind registry + layouts
-render.py   CSS/PDF    samples.py   offline fixtures  config.toml  your knobs
+webui.py    local web  webui.html   its page          ollamaio.py  cloud API
+bank.py     vocab bank sheets.py    kind registry     render.py    CSS/PDF   samples.py fixtures
 assets/fonts           Noto Sans/Serif SC (OFL, downloaded) — the textbook look
 ```
 
